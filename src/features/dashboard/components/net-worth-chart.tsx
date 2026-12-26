@@ -15,6 +15,9 @@ const PRESETS: { preset: ChartRangePreset; label: string }[] = [
   { preset: "all", label: "All" },
 ];
 
+// Card background behind the chart, so each dot gets a thin ring that separates it from the line.
+const SURFACE = "#132420";
+
 const currentMonth = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -146,8 +149,10 @@ export function NetWorthChart({
               <YAxis tickFormatter={compactSgd} tickLine={false} axisLine={false} width={72} tick={{ fill: "#9db2a4", fontSize: 12 }} />
               <Tooltip content={<ChartTooltip hidden={hidden} />} />
               {visible.map((s) => (
-                <Area key={s.key} type="monotone" dataKey={s.key} stackId={s.stack} name={s.label}
-                  stroke={s.color} strokeWidth={2} fill={`url(#fill-${s.key})`} />
+                <Area key={s.key} type="linear" dataKey={s.key} stackId={s.stack} name={s.label}
+                  stroke={s.color} strokeWidth={2} fill={`url(#fill-${s.key})`}
+                  dot={{ r: 4, fill: s.color, stroke: SURFACE, strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: s.color, stroke: SURFACE, strokeWidth: 2 }} />
               ))}
             </AreaChart>
           </ResponsiveContainer>
