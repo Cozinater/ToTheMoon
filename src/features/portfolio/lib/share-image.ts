@@ -112,12 +112,18 @@ export async function downloadShareImage(rows: ShareRow[], month: string): Promi
   const canvas = draw(rows, month);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Couldn't create the image");
+  saveBlob(blob, `portfolio-${month}.png`);
+}
+
+/** Downloads `blob` as `filename` through a temporary link. */
+export function saveBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `portfolio-${month}.png`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  // Safari can cancel a download whose URL is revoked in the same tick as the click.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

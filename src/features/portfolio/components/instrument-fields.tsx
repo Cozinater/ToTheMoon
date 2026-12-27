@@ -13,6 +13,7 @@ import { qty, usd } from "@/lib/format";
 import { round2 } from "@shared/totals";
 import type { Holding, QuotableType } from "@shared/schema";
 import type { InstrumentHolding } from "../lib/cash";
+import { nameFromSearch } from "../lib/holding-name";
 import { InstrumentCombobox } from "./instrument-combobox";
 import type { FxResponse, Quote, SearchResult } from "../types";
 
@@ -91,7 +92,7 @@ export function InstrumentFields(props: {
 
   function handleSelect(r: SearchResult | null) {
     setSelected(r);
-    if (r && r.name !== "Manual entry") setName(r.name);
+    if (r) setName(nameFromSearch(r));
     if (r) void fetchQuote(r.symbol, r.type);
     else setQuote({ status: "idle" });
   }
