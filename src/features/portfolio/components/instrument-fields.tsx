@@ -23,7 +23,7 @@ type QuoteState =
   | { status: "error"; message: string };
 
 const fromHolding = (h: InstrumentHolding): SearchResult =>
-  ({ symbol: h.ticker, name: h.ticker, type: h.type, currency: "USD" });
+  ({ symbol: h.ticker, name: h.name ?? h.ticker, type: h.type, currency: "USD" });
 
 /** Add/edit a priced holding: search an instrument, fetch its USD quote, pick a strategy. */
 export function InstrumentFields(props: {
@@ -34,6 +34,7 @@ export function InstrumentFields(props: {
   onClose: () => void;
 }) {
   const [selected, setSelected] = useState<SearchResult | null>(null);
+  const [name, setName] = useState("");
   const [quantityStr, setQuantityStr] = useState("");
   const [asOf, setAsOf] = useState("");
   const [quote, setQuote] = useState<QuoteState>({ status: "idle" });
@@ -44,6 +45,7 @@ export function InstrumentFields(props: {
   useEffect(() => {
     if (!props.open) return;
     setSelected(props.initial ? fromHolding(props.initial) : null);
+    setName(props.initial?.name ?? "");
     setQuantityStr(props.initial ? String(props.initial.quantity) : "");
     setAsOf(props.initial?.asOf ?? "");
     setStrategy(props.initial?.strategy ?? "");
@@ -89,6 +91,7 @@ export function InstrumentFields(props: {
 
   function handleSelect(r: SearchResult | null) {
     setSelected(r);
+    if (r && r.name !== "Manual entry") setName(r.name);
     if (r) void fetchQuote(r.symbol, r.type);
     else setQuote({ status: "idle" });
   }
@@ -115,6 +118,7 @@ export function InstrumentFields(props: {
         valueUsd: round2(quantity * quote.quote.priceUsd),
         asOf,
         strategy: strategy || undefined,
+        name: name.trim() || undefined,
       },
       quote.fxRate,
     );
@@ -126,6 +130,14 @@ export function InstrumentFields(props: {
       <div className="grid gap-1.5">
         <Label htmlFor="instrument">Instrument</Label>
         <InstrumentCombobox selected={selected} onSelect={handleSelect} onOpenChange={props.onListOpenChange} />
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="name">Name</Label>
+        <Input
+          id="name" maxLength={80} placeholder="Company or coin name" autoComplete="off"
+          value={name} onChange={(e) => setName(e.target.value)}
+        />
       </div>
 
       {/* Qty only ever holds a few digits, so it gets a fixed narrow column. Below the
