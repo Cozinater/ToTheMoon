@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createRoute } from "@tanstack/react-router";
-import { ChartPie, Plus, RefreshCw } from "lucide-react";
+import { ChartPie, Plus, RefreshCw, Share2 } from "lucide-react";
 import { rootRoute } from "@/routes/__root";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
@@ -21,6 +21,9 @@ import { HoldingForm } from "@/features/portfolio/components/holding-form";
 import { StrategyMixBar } from "@/features/portfolio/components/strategy-mix-bar";
 import { PerformanceHeatmap } from "@/features/portfolio/components/performance-heatmap";
 import { splitCash } from "@/features/portfolio/lib/cash";
+import { shareRows } from "@/features/portfolio/lib/share-rows";
+import { downloadShareImage } from "@/features/portfolio/lib/share-image";
+import { currentYm } from "@/lib/date";
 import type { FxResponse, QuoteBatch } from "@/features/portfolio/types";
 
 export const portfolioRoute = createRoute({
@@ -109,7 +112,18 @@ function PortfolioPage() {
         eyebrow="PORTFOLIO (USD)"
         title={usd(totalUsd)}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              disabled={draft.holdings.length === 0}
+              onClick={() => {
+                setNote(null);
+                downloadShareImage(shareRows(draft.holdings), currentYm())
+                  .catch(() => setNote("Couldn't create the share image — try again"));
+              }}
+            >
+              <Share2 className="size-4" /> Share image
+            </Button>
             <Button variant="outline" onClick={refreshPrices} disabled={draft.holdings.length === 0 || refreshing}>
               <RefreshCw className={refreshing ? "size-4 animate-spin" : "size-4"} /> Refresh prices
             </Button>
