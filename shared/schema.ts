@@ -26,6 +26,8 @@ export const holdingSchema = z.object({
   valueUsd: z.number(),
   asOf: isoDate,
   strategy: z.string().min(1).max(40).optional(),
+  /** Company or coin name from instrument search, e.g. "Apple Inc" or "Bitcoin". */
+  name: z.string().min(1).max(80).optional(),
 }).superRefine((h, ctx) => {
   // Cash may be zero or negative (a margin debit); an instrument position may not.
   if (h.type === "cash") return;

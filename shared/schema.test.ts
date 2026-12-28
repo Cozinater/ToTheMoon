@@ -39,6 +39,18 @@ describe("draftInputSchema", () => {
   });
 });
 
+describe("holdingSchema name", () => {
+  it("accepts a holding with or without a name", () => {
+    expect(holdingSchema.parse({ ...holding(), name: "Apple Inc" }).name).toBe("Apple Inc");
+    expect(holdingSchema.safeParse(holding()).success).toBe(true);
+  });
+
+  it("rejects an empty name and one over 80 characters", () => {
+    expect(holdingSchema.safeParse({ ...holding(), name: "" }).success).toBe(false);
+    expect(holdingSchema.safeParse({ ...holding(), name: "x".repeat(81) }).success).toBe(false);
+  });
+});
+
 describe("holdingSchema", () => {
   it("rejects non-uuid id, bad date, zero quantity", () => {
     expect(holdingSchema.safeParse({ ...holding(), id: "nope" }).success).toBe(false);
